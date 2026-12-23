@@ -1,0 +1,16 @@
+.env
+*.jks
+*.keystore
+local.properties
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/audio_cache/*.mp3
+android/.gradle/
+android/build/
+android/app/build/
+android/.idea/
+android/*.iml
+*.apk
+dist/
+!README.md

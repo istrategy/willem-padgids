@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: willem_padgids_postgres
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3041:5432"
+    environment:
+      - POSTGRES_DB=willem_padgids
+      - POSTGRES_USER=willem
+      - POSTGRES_PASSWORD=willem_padgids_secret
+    volumes:
+      - willem_padgids_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U willem -d willem_padgids"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: willem_padgids_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3040:8000"
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    environment:
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+      - LLM_MODEL=${LLM_MODEL:-gemini-flash-latest}
+      - TTS_VOICE_AF=${TTS_VOICE_AF:-af-ZA-WillemNeural}
+      - DATABASE_URL=postgresql://willem:willem_padgids_secret@postgres:5432/willem_padgids
+      - HOST=0.0.0.0
+      - PORT=8000
+    volumes:
+      - ./backend/app:/app/app
+      - willem_padgids_audio:/app/audio_cache
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  willem_padgids_pgdata:
+  willem_padgids_audio:
