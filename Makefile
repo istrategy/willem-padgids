@@ -1,7 +1,7 @@
 .PHONY: up down restart build logs ps test apk apk-debug clean-apk
 
 APK_OUT := android/app/build/outputs/apk/release/app-release.apk
-APK_NAMED := dist/WillemPadgids-v1.0.0.apk
+APK_NAMED := dist/WillemPadgids-v1.0.1.apk
 
 up:
 	docker compose up -d --build

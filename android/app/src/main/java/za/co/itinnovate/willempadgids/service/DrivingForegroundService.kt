@@ -173,14 +173,6 @@ class DrivingForegroundService : LifecycleService() {
                 refreshNotification()
             },
         )
-
-        // Mirror Waze status updates into DrivingUiState
-        lifecycleScope.launch {
-            WazeBridge.wazeStatus.collect { status ->
-                DrivingServiceState.update { it.copy(wazeStatus = status) }
-                if (isForegroundStarted) refreshNotification()
-            }
-        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

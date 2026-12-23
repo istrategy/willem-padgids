@@ -3,7 +3,6 @@ package za.co.itinnovate.willempadgids.ui
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -84,7 +83,6 @@ import za.co.itinnovate.willempadgids.data.SampleRoute
 import za.co.itinnovate.willempadgids.data.WillemSettings
 import za.co.itinnovate.willempadgids.service.DrivingForegroundService
 import za.co.itinnovate.willempadgids.service.DrivingServiceState
-import za.co.itinnovate.willempadgids.service.WazeBridge
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -175,7 +173,12 @@ fun WillemPadgidsScreen(
                     uiState = uiState,
                     hasLocationPermission = hasLocationPermission,
                     onRequestPermissions = onRequestPermissions,
-                    onOpenWaze = { openWazeApp(context) },
+                    onOpenWaze = {
+                        if (hasLocationPermission && !uiState.isTracking) {
+                            DrivingForegroundService.startTracking(context)
+                        }
+                        openWazeApp(context)
+                    },
                 )
                 1 -> TripHistoryTab(
                     history = history,
@@ -383,8 +386,8 @@ private fun DrivingDashboardTab(
                 TelemetryTile(
                     modifier = Modifier.weight(1f),
                     label = "WAZE",
-                    value = if (uiState.wazeStatus.active) "Aktief" else "Gereed",
-                    accent = if (uiState.wazeStatus.active) EmeraldActive else TextSecondary,
+                    value = if (uiState.isTracking) "Saam-ry" else "Gereed",
+                    accent = if (uiState.isTracking) EmeraldActive else TextSecondary,
                 )
             }
         }
@@ -778,7 +781,6 @@ private fun SettingsTab(
     val scope = rememberCoroutineScope()
     var serverInput by remember(settings.serverUrl) { mutableStateOf(settings.serverUrl) }
     var testResult by remember { mutableStateOf<String?>(null) }
-    val wazeAccessEnabled = remember { mutableStateOf(WazeBridge.isNotificationAccessEnabled(context)) }
 
     Column(
         modifier = Modifier
@@ -841,27 +843,13 @@ private fun SettingsTab(
         // Waze Companion Integration
         Card(colors = CardDefaults.cardColors(containerColor = SlateCard), shape = RoundedCornerShape(16.dp)) {
             Column(Modifier.padding(16.dp)) {
-                Text("Waze-Metgesel Integrasie", color = KarooGold, fontWeight = FontWeight.SemiBold)
+                Text("Waze-Metgesel Modus", color = KarooGold, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Gee Kennisgewing-toegang sodat Willem Waze se lewendige pad-aanwysings kan raaksien en outomaties saam met Waze kan begin.",
+                    "Tik op 'Waze' (of 'Begin Rit') op die hoofskerm. Willem volg outomaties jou lewendige GPS-rigting en spoed in die agtergrond terwyl Waze navigeer, en lees historiese feite voor sonder om Waze te onderbreek.",
                     color = TextSecondary,
                     fontSize = 12.sp,
                 )
-                Spacer(Modifier.height(10.dp))
-                OutlinedButton(
-                    onClick = {
-                        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                    },
-                ) {
-                    Text(
-                        if (wazeAccessEnabled.value) "Waze Kennisgewing-toegang: Aktief ✓"
-                        else "Aktiveer Waze Kennisgewing-toegang",
-                    )
-                }
-                SettingToggleRow("Begin outomaties saam met Waze", settings.autoStartWithWaze) { checked ->
-                    onUpdate { it.copy(autoStartWithWaze = checked) }
-                }
             }
         }
 

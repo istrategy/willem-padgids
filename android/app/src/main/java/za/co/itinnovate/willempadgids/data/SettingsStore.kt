@@ -24,7 +24,6 @@ class SettingsStore(context: Context) {
         includeTowns = prefs.getBoolean("include_towns", true),
         includeHistoric = prefs.getBoolean("include_historic", true),
         includePasses = prefs.getBoolean("include_passes", true),
-        autoStartWithWaze = prefs.getBoolean("auto_start_waze", false),
     )
 
     fun update(transform: (WillemSettings) -> WillemSettings) {
@@ -39,7 +38,6 @@ class SettingsStore(context: Context) {
             .putBoolean("include_towns", next.includeTowns)
             .putBoolean("include_historic", next.includeHistoric)
             .putBoolean("include_passes", next.includePasses)
-            .putBoolean("auto_start_waze", next.autoStartWithWaze)
             .apply()
     }
 }

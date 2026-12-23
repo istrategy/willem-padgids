@@ -9,7 +9,6 @@ data class WillemSettings(
     val includeTowns: Boolean = true,
     val includeHistoric: Boolean = true,
     val includePasses: Boolean = true,
-    val autoStartWithWaze: Boolean = false,
 ) {
     fun normalizedBaseUrl(): String {
         val trimmed = serverUrl.trim()
